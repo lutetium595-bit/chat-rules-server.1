@@ -205,17 +205,10 @@ app.post("/api/reset-password", async (req, res) => {
   res.json({ ok: true, message: "관리자 비밀번호가 초기화되었습니다." });
 });
 
-app.get("/{*splat}", (req, res) => {
+app.get("*", (req, res) => {
   res.sendFile(path.join(__dirname, "public", "index.html"));
 });
 
-initDb()
-  .then(() => {
-    app.listen(PORT, () => {
-      console.log(`Chat Rules server: http://localhost:${PORT}`);
-    });
-  })
-  .catch(err => {
-    console.error("DB 초기화 실패:", err);
-    process.exit(1);
-  });
+app.listen(PORT, () => {
+  console.log(`Chat Rules server running: http://localhost:${PORT}`);
+});
