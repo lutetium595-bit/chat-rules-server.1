@@ -205,8 +205,9 @@ app.post("/api/reset-password", async (req, res) => {
   res.json({ ok: true, message: "관리자 비밀번호가 초기화되었습니다." });
 });
 
-app.get("*", (req, res) => {
+app.get("/{*splat}", (req, res) => {
   res.sendFile(path.join(__dirname, "public", "index.html"));
+});
 });
 
 app.listen(PORT, () => {
