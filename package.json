@@ -1,0 +1,20 @@
+{
+  "name": "chat-rules-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "채팅 규칙 웹사이트 - 서버 인증 관리자 모드",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cookie-parser": "^1.4.7",
+    "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.2"
+  }
+}

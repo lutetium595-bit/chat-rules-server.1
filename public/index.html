@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>채팅 규칙</title>
+<style>
+:root{--bg1:#eaf5ff;--bg2:#d8ecff;--card:rgba(255,255,255,.9);--text:#19324d;--muted:#6b8197;--accent:#5b9fe8;--accent2:#377fc9;--line:#d8e7f5;--danger:#d9534f;--shadow:0 18px 50px rgba(49,102,150,.14)}
+[data-theme=dark]{--bg1:#101a26;--bg2:#172638;--card:rgba(25,38,53,.96);--text:#edf6ff;--muted:#9db1c5;--accent:#73b5ff;--accent2:#4d96e5;--line:#2b4055;--danger:#ff7772;--shadow:0 18px 50px rgba(0,0,0,.32)}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:25px 14px;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Noto Sans KR",sans-serif;color:var(--text);background:linear-gradient(135deg,var(--bg1),var(--bg2));transition:.25s}.wrap{max-width:900px;margin:auto}header{text-align:center;padding:18px 0 22px}h1{margin:0 0 8px;font-size:clamp(28px,7vw,44px)}.sub{color:var(--muted);margin:0}.toolbar,.actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px}button{border:0;border-radius:12px;padding:11px 15px;font-weight:750;cursor:pointer;color:#fff;background:var(--accent2)}button.secondary{color:var(--text);background:var(--card);border:1px solid var(--line)}button.danger{background:var(--danger)}.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:23px;box-shadow:var(--shadow);backdrop-filter:blur(12px);margin-bottom:18px}.rule{display:flex;gap:15px;padding:18px 0;border-bottom:1px solid var(--line)}.rule:last-child{border-bottom:0}.num{min-width:40px;height:40px;border-radius:13px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2));font-weight:800}.rule h3{margin:0 0 6px}.rule p{margin:0;color:var(--muted);line-height:1.65;white-space:pre-wrap}.hidden{display:none}.field{margin:12px 0}.field label{display:block;font-weight:750;margin-bottom:7px}input,textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--text);font:inherit;outline:none}textarea{min-height:90px;resize:vertical}.editor-rule{border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}.notice{padding:12px 14px;border-radius:12px;background:rgba(91,159,232,.11);color:var(--muted);line-height:1.6}.small{font-size:13px;color:var(--muted);line-height:1.55}.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}.modal.show{display:flex}.modalbox{width:min(430px,100%);background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px}.modalbox h2{margin-top:0}.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:#20364c;color:#fff;padding:11px 16px;border-radius:12px;transition:.25s;z-index:20}.toast.show{opacity:1;transform:translate(-50%,0)}footer{text-align:center;color:var(--muted);font-size:12px;padding:8px}@media(max-width:600px){body{padding:12px 9px}.card{padding:18px}.rule{gap:10px}.num{min-width:34px;height:34px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1 id="title">채팅 규칙</h1><p class="sub" id="subtitle"></p>
+<div class="toolbar"><button class="secondary" onclick="toggleTheme()" id="themeBtn">🌙 다크모드</button><button class="secondary" onclick="openLogin()" id="adminBtn">🔐 관리자 모드</button></div>
+</header>
+
+<main class="card" id="rules"></main>
+
+<section class="card hidden" id="adminPanel">
+<h2>관리자 모드</h2>
+<div class="notice">서버 인증 상태입니다. 수정 내용은 서버의 data/data.json에 저장됩니다. 브라우저의 개발자 도구만으로 관리자 권한을 얻을 수 없도록 비밀번호는 서버에서 bcrypt 해시로 관리하고 로그인 토큰은 HTTP-only 쿠키로 전달합니다.</div>
+<div class="field"><label>사이트 제목</label><input id="editTitle"></div>
+<div class="field"><label>설명</label><input id="editSubtitle"></div>
+<h3>채팅 규칙</h3><div id="editor"></div>
+<div class="actions"><button onclick="addRule()">＋ 규칙 추가</button><button onclick="saveAll()">💾 서버에 저장</button><button class="danger" onclick="logout()">로그아웃</button></div>
+<hr style="border:0;border-top:1px solid var(--line);margin:24px 0">
+<h3>관리자 비밀번호 변경</h3>
+<div class="field"><label>현재 비밀번호</label><input id="currentPw" type="password"></div>
+<div class="field"><label>새 비밀번호 (10자 이상)</label><input id="newPw" type="password"></div>
+<button onclick="changePassword()">비밀번호 변경</button>
+</section>
+<footer>Chat Rules · Server Authentication</footer>
+</div>
+
+<div class="modal" id="loginModal"><div class="modalbox">
+<h2>🔐 관리자 로그인</h2>
+<div class="field"><label>관리자 아이디</label><input id="username" autocomplete="username"></div>
+<div class="field"><label>비밀번호</label><input id="password" type="password" autocomplete="current-password"></div>
+<div class="actions"><button onclick="login()">로그인</button><button class="secondary" onclick="closeLogin()">취소</button></div>
+<p class="small">최초 관리자 계정은 서버 환경변수 ADMIN_USERNAME / ADMIN_PASSWORD로 설정합니다.</p>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+let data={settings:{title:"채팅 규칙",subtitle:""},rules:[]};
+let admin=false;
+
+async function api(url,opts={}){const r=await fetch(url,{headers:{"Content-Type":"application/json",...(opts.headers||{})},...opts});let d={};try{d=await r.json()}catch{}if(!r.ok)throw new Error(d.error||"요청에 실패했습니다.");return d}
+function esc(s){return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]))}
+function render(){document.getElementById("title").textContent=data.settings.title;document.getElementById("subtitle").textContent=data.settings.subtitle;document.getElementById("rules").innerHTML=data.rules.map((r,i)=>`<div class="rule"><div class="num">${i+1}</div><div><h3>${esc(r.title)}</h3><p>${esc(r.text)}</p></div></div>`).join("");document.getElementById("adminPanel").classList.toggle("hidden",!admin);document.getElementById("adminBtn").textContent=admin?"🔓 관리자 열기":"🔐 관리자 모드";document.documentElement.dataset.theme=localStorage.getItem("theme")||"light";document.getElementById("themeBtn").textContent=document.documentElement.dataset.theme==="dark"?"☀️ 라이트모드":"🌙 다크모드";if(admin)renderEditor()}
+function renderEditor(){document.getElementById("editTitle").value=data.settings.title;document.getElementById("editSubtitle").value=data.settings.subtitle;document.getElementById("editor").innerHTML=data.rules.map((r,i)=>`<div class="editor-rule"><div class="field"><label>규칙 ${i+1} 제목</label><input data-i="${i}" data-k="title" value="${esc(r.title)}"></div><div class="field"><label>내용</label><textarea data-i="${i}" data-k="text">${esc(r.text)}</textarea></div><button class="danger" onclick="removeRule(${i})">삭제</button></div>`).join("")}
+function toggleTheme(){const n=(document.documentElement.dataset.theme||"light")==="dark"?"light":"dark";localStorage.setItem("theme",n);render()}
+function openLogin(){if(admin){document.getElementById("adminPanel").scrollIntoView({behavior:"smooth"});return}document.getElementById("loginModal").classList.add("show");document.getElementById("username").focus()}
+function closeLogin(){document.getElementById("loginModal").classList.remove("show")}
+async function login(){try{await api("/api/login",{method:"POST",body:JSON.stringify({username:document.getElementById("username").value,password:document.getElementById("password").value})});admin=true;closeLogin();await load();toast("관리자 로그인 성공")}catch(e){alert(e.message)}}
+async function logout(){await api("/api/logout",{method:"POST"});admin=false;render();toast("로그아웃했습니다")}
+async function load(){data=await api("/api/rules");render()}
+function addRule(){data.rules.push({title:"새 규칙",text:"규칙 내용을 입력해주세요."});renderEditor()}
+function removeRule(i){if(confirm("이 규칙을 삭제할까요?")){data.rules.splice(i,1);renderEditor()}}
+async function saveAll(){try{data.settings.title=document.getElementById("editTitle").value.trim()||"채팅 규칙";data.settings.subtitle=document.getElementById("editSubtitle").value.trim();document.querySelectorAll("[data-i]").forEach(e=>data.rules[Number(e.dataset.i)][e.dataset.k]=e.value);data=await api("/api/rules",{method:"PUT",body:JSON.stringify(data)});render();toast("서버에 저장되었습니다")}catch(e){alert(e.message)}}
+async function changePassword(){try{await api("/api/password",{method:"POST",body:JSON.stringify({currentPassword:document.getElementById("currentPw").value,newPassword:document.getElementById("newPw").value})});alert("비밀번호가 변경되었습니다. 다시 로그인해주세요.");admin=false;await api("/api/logout",{method:"POST"});render()}catch(e){alert(e.message)}}
+function toast(t){const e=document.getElementById("toast");e.textContent=t;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),1800)}
+document.getElementById("password").addEventListener("keydown",e=>{if(e.key==="Enter")login()});
+(async()=>{try{await api("/api/me");admin=true}catch{}await load()})();
+</script>
+</body>
+</html>
