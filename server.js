@@ -208,8 +208,14 @@ app.post("/api/reset-password", async (req, res) => {
 app.get("/{*splat}", (req, res) => {
   res.sendFile(path.join(__dirname, "public", "index.html"));
 });
-});
 
-app.listen(PORT, () => {
-  console.log(`Chat Rules server running: http://localhost:${PORT}`);
-});
+initDb()
+  .then(() => {
+    app.listen(PORT, () => {
+      console.log(`Chat Rules server: http://localhost:${PORT}`);
+    });
+  })
+  .catch(err => {
+    console.error("DB 초기화 실패:", err);
+    process.exit(1);
+  });
